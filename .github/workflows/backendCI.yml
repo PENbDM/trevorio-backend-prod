@@ -36,5 +36,6 @@ jobs:
       - name: Test with pytest
         env:
           DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          LOCAL_SECRET_KEY: ${{ secrets.LOCAL_SECRET_KEY }}
         run: |
           pytest
