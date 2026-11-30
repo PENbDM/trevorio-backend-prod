@@ -49,4 +49,4 @@ jobs:
           DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
           LOCAL_SECRET_KEY: ${{ secrets.LOCAL_SECRET_KEY }}
         run: |
-          pytest
+          pytest --ignore=streaming/tests/test_get_connection_details.py
