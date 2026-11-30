@@ -129,6 +129,7 @@ DATABASES = {
         "PORT": os.getenv("DB_PORT",),
         "CONN_MAX_AGE": 60,
         "CONN_HEALTH_CHECKS": True,
+
     }
 }
 CUSTOMER_QUERY_MAX_ROWS = 1000
