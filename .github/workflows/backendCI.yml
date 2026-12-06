@@ -1,5 +1,4 @@
-
-name: Backend CI
+name: Backend CI/CD
 
 on:
   push:
@@ -9,6 +8,12 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+
+env:
+  AWS_REGION: eu-west-2
+  ECR_REPOSITORY: trevorio-backend
+  ECR_REGISTRY: 154458646492.dkr.ecr.eu-west-2.amazonaws.com
 
 jobs:
   build:
@@ -50,3 +55,27 @@ jobs:
           LOCAL_SECRET_KEY: ${{ secrets.LOCAL_SECRET_KEY }}
         run: |
           pytest --ignore=streaming/tests/test_get_connection_details.py
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Configure AWS credentials
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::154458646492:role/GitHubActionsTrevorioDeployment
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: |
+            ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+            ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
